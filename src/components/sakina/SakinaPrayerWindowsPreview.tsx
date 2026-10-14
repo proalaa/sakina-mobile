@@ -155,7 +155,7 @@ export function SakinaPrayerWindowsPreview({ language }: { language: MizanLangua
           <TimeMark label={labels.prayerTime} value={labels.prayerTimeValue} language={language} />
           <TimeMark label={labels.windowEnd} value={labels.endTime} language={language} />
         </AppView>
-        <AppView style={[$timelineTrack, language === "ar" ? $timelineRtl : $timelineLtr]}>
+        <AppView style={[themed($timelineTrack), language === "ar" ? $timelineRtl : $timelineLtr]}>
           <AppView style={themed($timelineBefore)} />
           <AppView style={themed($timelineMarker)} />
           <AppView style={themed($timelineAfter)} />
@@ -414,13 +414,13 @@ const $timelineValues: ViewStyle = {
 }
 const $timelineLtr: ViewStyle = { flexDirection: "row" }
 const $timelineRtl: ViewStyle = { flexDirection: "row-reverse" }
-const $timelineTrack: ViewStyle = {
+const $timelineTrack: ThemedStyle<ViewStyle> = ({ radii }) => ({
   height: 8,
   flexDirection: "row",
   alignItems: "stretch",
   overflow: "hidden",
-  borderRadius: 9999,
-}
+  borderRadius: radii.full,
+})
 const $timelineBefore: ThemedStyle<ViewStyle> = ({ color }) => ({
   flex: 1,
   backgroundColor: color.text.inverse,
