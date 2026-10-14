@@ -135,3 +135,14 @@ export const mizanTypography = {
 } as const
 
 export type MizanTextVariant = keyof typeof mizanTypography.ar
+
+// Existing Mizan v1.0 switch specification, including the 48px touch target.
+export const controls = {
+  switch: {
+    trackWidth: 44,
+    trackHeight: 24,
+    thumbSize: 18,
+    edgeOffset: 3,
+    hitSlop: { top: 12, bottom: 12, left: 2, right: 2 },
+  },
+} as const

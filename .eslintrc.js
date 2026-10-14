@@ -1,3 +1,22 @@
+const sharedImportRestrictions = [
+  // Prefer named exports from 'react' instead of importing `React`
+  {
+    name: "react",
+    importNames: ["default"],
+    message: "Import named exports from 'react' instead.",
+  },
+  {
+    name: "react-native",
+    importNames: ["SafeAreaView"],
+    message: "Use the SafeAreaView from 'react-native-safe-area-context' instead.",
+  },
+  {
+    name: "react-native",
+    importNames: ["Text", "Button", "TextInput"],
+    message: "Use the App component from '@/components/ui'.",
+  },
+]
+
 // https://docs.expo.dev/guides/using-eslint/
 module.exports = {
   root: true,
@@ -12,6 +31,32 @@ module.exports = {
     "prettier",
   ],
   plugins: ["reactotron", "prettier"],
+  overrides: [
+    {
+      files: [
+        "src/screens/**/*.{ts,tsx}",
+        "src/app/**/*.{ts,tsx}",
+        "src/components/sakina/**/*.{ts,tsx}",
+        "src/utils/useHeader.tsx",
+      ],
+      excludedFiles: ["**/*.test.*"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: sharedImportRestrictions,
+            patterns: [
+              {
+                group: ["@tamagui/*", "@/components/*", "!@/components/ui", "!@/components/sakina"],
+                message:
+                  "Consume shared UI through '@/components/ui'; Tamagui belongs inside that layer.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
   rules: {
     "prettier/prettier": "error",
     // typescript-eslint
@@ -33,24 +78,7 @@ module.exports = {
     "no-restricted-imports": [
       "error",
       {
-        paths: [
-          // Prefer named exports from 'react' instead of importing `React`
-          {
-            name: "react",
-            importNames: ["default"],
-            message: "Import named exports from 'react' instead.",
-          },
-          {
-            name: "react-native",
-            importNames: ["SafeAreaView"],
-            message: "Use the SafeAreaView from 'react-native-safe-area-context' instead.",
-          },
-          {
-            name: "react-native",
-            importNames: ["Text", "Button", "TextInput"],
-            message: "Use the custom wrapper component from '@/components'.",
-          },
-        ],
+        paths: sharedImportRestrictions,
       },
     ],
     // react

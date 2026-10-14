@@ -6,10 +6,11 @@ import {
   Platform,
   ScrollViewProps,
   StyleProp,
-  View,
+  StyleSheet,
   ViewStyle,
 } from "react-native"
 import { useScrollToTop } from "@react-navigation/native"
+import { View as TamaguiView } from "@tamagui/core"
 import { SystemBars, SystemBarsProps, SystemBarStyle } from "react-native-edge-to-edge"
 import {
   KeyboardAwareScrollView,
@@ -22,7 +23,7 @@ import { ExtendedEdge, useSafeAreaInsetsStyle } from "@/utils/useSafeAreaInsetsS
 
 export const DEFAULT_BOTTOM_OFFSET = 50
 
-interface BaseScreenProps {
+interface AppBaseScreenProps {
   /**
    * Children components.
    */
@@ -65,10 +66,10 @@ interface BaseScreenProps {
   KeyboardAvoidingViewProps?: KeyboardAvoidingViewProps
 }
 
-interface FixedScreenProps extends BaseScreenProps {
+interface AppFixedScreenProps extends AppBaseScreenProps {
   preset?: "fixed"
 }
-interface ScrollScreenProps extends BaseScreenProps {
+interface AppScrollScreenProps extends AppBaseScreenProps {
   preset?: "scroll"
   /**
    * Should keyboard persist on screen tap. Defaults to handled.
@@ -81,7 +82,7 @@ interface ScrollScreenProps extends BaseScreenProps {
   ScrollViewProps?: ScrollViewProps
 }
 
-interface AutoScreenProps extends Omit<ScrollScreenProps, "preset"> {
+interface AppAutoScreenProps extends Omit<AppScrollScreenProps, "preset"> {
   preset?: "auto"
   /**
    * Threshold to trigger the automatic disabling/enabling of scroll ability.
@@ -90,17 +91,17 @@ interface AutoScreenProps extends Omit<ScrollScreenProps, "preset"> {
   scrollEnabledToggleThreshold?: { percent?: number; point?: number }
 }
 
-export type ScreenProps = ScrollScreenProps | FixedScreenProps | AutoScreenProps
+export type AppScreenProps = AppScrollScreenProps | AppFixedScreenProps | AppAutoScreenProps
 
 const isIos = Platform.OS === "ios"
 
-type ScreenPreset = "fixed" | "scroll" | "auto"
+type AppScreenPreset = "fixed" | "scroll" | "auto"
 
 /**
- * @param {ScreenPreset?} preset - The preset to check.
+ * @param {AppScreenPreset?} preset - The preset to check.
  * @returns {boolean} - Whether the preset is non-scrolling.
  */
-function isNonScrolling(preset?: ScreenPreset) {
+function isNonScrolling(preset?: AppScreenPreset) {
   return !preset || preset === "fixed"
 }
 
@@ -109,7 +110,7 @@ function isNonScrolling(preset?: ScreenPreset) {
  * @param {UseAutoPresetProps} props - The props for the `useAutoPreset` hook.
  * @returns {{boolean, Function, Function}} - The scroll state, and the `onContentSizeChange` and `onLayout` functions.
  */
-function useAutoPreset(props: AutoScreenProps): {
+function useAutoPreset(props: AppAutoScreenProps): {
   scrollEnabled: boolean
   onContentSizeChange: (w: number, h: number) => void
   onLayout: (e: LayoutChangeEvent) => void
@@ -171,25 +172,31 @@ function useAutoPreset(props: AutoScreenProps): {
 }
 
 /**
- * @param {ScreenProps} props - The props for the `ScreenWithoutScrolling` component.
- * @returns {JSX.Element} - The rendered `ScreenWithoutScrolling` component.
+ * @param {AppScreenProps} props - The props for the `AppScreenWithoutScrolling` component.
+ * @returns {JSX.Element} - The rendered `AppScreenWithoutScrolling` component.
  */
-function ScreenWithoutScrolling(props: ScreenProps) {
+function AppScreenWithoutScrolling(props: AppScreenProps) {
   const { style, contentContainerStyle, children, preset } = props
   return (
-    <View style={[$outerStyle, style]}>
-      <View style={[$innerStyle, preset === "fixed" && $justifyFlexEnd, contentContainerStyle]}>
+    <TamaguiView style={StyleSheet.flatten([$outerStyle, style])}>
+      <TamaguiView
+        style={StyleSheet.flatten([
+          $innerStyle,
+          preset === "fixed" && $justifyFlexEnd,
+          contentContainerStyle,
+        ])}
+      >
         {children}
-      </View>
-    </View>
+      </TamaguiView>
+    </TamaguiView>
   )
 }
 
 /**
- * @param {ScreenProps} props - The props for the `ScreenWithScrolling` component.
- * @returns {JSX.Element} - The rendered `ScreenWithScrolling` component.
+ * @param {AppScreenProps} props - The props for the `AppScreenWithScrolling` component.
+ * @returns {JSX.Element} - The rendered `AppScreenWithScrolling` component.
  */
-function ScreenWithScrolling(props: ScreenProps) {
+function AppScreenWithScrolling(props: AppScreenProps) {
   const {
     children,
     keyboardShouldPersistTaps = "handled",
@@ -197,11 +204,13 @@ function ScreenWithScrolling(props: ScreenProps) {
     contentContainerStyle,
     ScrollViewProps,
     style,
-  } = props as ScrollScreenProps
+  } = props as AppScrollScreenProps
 
   const ref = useRef<KeyboardAwareScrollViewRef>(null)
 
-  const { scrollEnabled, onContentSizeChange, onLayout } = useAutoPreset(props as AutoScreenProps)
+  const { scrollEnabled, onContentSizeChange, onLayout } = useAutoPreset(
+    props as AppAutoScreenProps,
+  )
 
   // Add native behavior of pressing the active tab to scroll to the top of the content
   // More info at: https://reactnavigation.org/docs/use-scroll-to-top/
@@ -237,10 +246,10 @@ function ScreenWithScrolling(props: ScreenProps) {
  * The `Screen` component can be used with different presets such as "fixed", "scroll", or "auto".
  * It handles safe area insets, status bar settings, keyboard avoiding behavior, and scrollability based on the preset.
  * @see [Documentation and Examples]{@link https://docs.infinite.red/ignite-cli/boilerplate/app/components/Screen/}
- * @param {ScreenProps} props - The props for the `Screen` component.
+ * @param {AppScreenProps} props - The props for the `Screen` component.
  * @returns {JSX.Element} The rendered `Screen` component.
  */
-export function Screen(props: ScreenProps) {
+export function AppScreen(props: AppScreenProps) {
   const {
     theme: { colors },
     themeContext,
@@ -257,12 +266,12 @@ export function Screen(props: ScreenProps) {
   const $containerInsets = useSafeAreaInsetsStyle(safeAreaEdges)
 
   return (
-    <View
-      style={[
+    <TamaguiView
+      style={StyleSheet.flatten([
         $containerStyle,
         { backgroundColor: backgroundColor || colors.background },
         $containerInsets,
-      ]}
+      ])}
     >
       <SystemBars
         style={systemBarStyle || (themeContext === "dark" ? "light" : "dark")}
@@ -276,12 +285,12 @@ export function Screen(props: ScreenProps) {
         style={[$styles.flex1, KeyboardAvoidingViewProps?.style]}
       >
         {isNonScrolling(props.preset) ? (
-          <ScreenWithoutScrolling {...props} />
+          <AppScreenWithoutScrolling {...props} />
         ) : (
-          <ScreenWithScrolling {...props} />
+          <AppScreenWithScrolling {...props} />
         )}
       </KeyboardAvoidingView>
-    </View>
+    </TamaguiView>
   )
 }
 

@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { View, ViewStyle } from "react-native"
+import { ViewStyle } from "react-native"
 
-import { Button } from "@/components/Button"
-import { MizanReviewSection } from "@/components/MizanReviewSection"
-import { Text } from "@/components/Text"
-import { Switch } from "@/components/Toggle/Switch"
+import { AppView } from "@/components/ui"
+import { AppButton } from "@/components/ui"
+import { AppReviewSection } from "@/components/ui"
+import { AppText } from "@/components/ui"
+import { AppSwitch } from "@/components/ui"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage } from "@/theme/mizan"
 import type { ThemedStyle } from "@/theme/types"
@@ -56,8 +57,8 @@ export function SakinaSettingsPreview({ language }: { language: MizanLanguage })
   const [maximumDuration, setMaximumDuration] = useState(60)
 
   return (
-    <MizanReviewSection title={labels.title} language={language}>
-      <Text
+    <AppReviewSection title={labels.title} language={language}>
+      <AppText
         text={labels.intro}
         variant="body-sm"
         language={language}
@@ -69,7 +70,7 @@ export function SakinaSettingsPreview({ language }: { language: MizanLanguage })
         value={automation}
         onValueChange={setAutomation}
       />
-      <Text
+      <AppText
         text={labels.immediate}
         variant="caption"
         language={language}
@@ -91,7 +92,7 @@ export function SakinaSettingsPreview({ language }: { language: MizanLanguage })
         disabled={silenceOutsideWindows}
       />
       {silenceOutsideWindows && (
-        <Text
+        <AppText
           text={labels.inactive}
           variant="caption"
           language={language}
@@ -105,49 +106,49 @@ export function SakinaSettingsPreview({ language }: { language: MizanLanguage })
         onValueChange={setStartOnBoot}
       />
 
-      <View style={themed($durationGroup)}>
-        <Text text={labels.duration} variant="label-md" language={language} />
-        <Text
+      <AppView style={themed($durationGroup)}>
+        <AppText text={labels.duration} variant="label-md" language={language} />
+        <AppText
           text={labels.next}
           variant="caption"
           language={language}
           style={{ color: theme.color.text.secondary }}
         />
-        <View style={themed($stepper)}>
-          <Button
+        <AppView style={themed($stepper)}>
+          <AppButton
             text="−"
-            preset="secondary"
+            variant="secondary"
             accessibilityLabel={labels.decrease}
             accessibilityRole="button"
             disabled={maximumDuration <= 20}
             onPress={() => setMaximumDuration((duration) => Math.max(20, duration - 5))}
             style={$stepButton}
           />
-          <Text
+          <AppText
             text={`${maximumDuration} ${labels.minute}`}
             variant="body-lg"
             language={language}
             numeric
             accessibilityLabel={`${labels.duration}: ${maximumDuration} ${labels.minute}`}
           />
-          <Button
+          <AppButton
             text="+"
-            preset="secondary"
+            variant="secondary"
             accessibilityLabel={labels.increase}
             accessibilityRole="button"
             disabled={maximumDuration >= 180}
             onPress={() => setMaximumDuration((duration) => Math.min(180, duration + 5))}
             style={$stepButton}
           />
-        </View>
-        <Text
+        </AppView>
+        <AppText
           text={labels.departure}
           variant="caption"
           language={language}
           style={{ color: theme.color.text.secondary }}
         />
-      </View>
-    </MizanReviewSection>
+      </AppView>
+    </AppReviewSection>
   )
 }
 
@@ -168,35 +169,27 @@ function SettingRow({
 }) {
   const { theme, themed } = useAppTheme()
   return (
-    <View style={themed($settingRow)}>
-      <View style={themed($settingCopy)}>
-        <Text text={label} variant="body-sm" language={language} />
+    <AppView style={themed($settingRow)}>
+      <AppView style={themed($settingCopy)}>
+        <AppText text={label} variant="body-sm" language={language} />
         {!!hint && (
-          <Text
+          <AppText
             text={hint}
             variant="caption"
             language={language}
             style={{ color: theme.color.text.secondary }}
           />
         )}
-      </View>
-      <Switch
+      </AppView>
+      <AppSwitch
         accessibilityLabel={label}
         accessibilityRole="switch"
         layoutDirection={language === "ar" ? "rtl" : "ltr"}
-        value={value}
-        onValueChange={onValueChange}
+        checked={value}
+        onCheckedChange={onValueChange}
         disabled={disabled}
-        containerStyle={$switchTarget}
-        inputWrapperStyle={$switchTarget}
-        inputOuterStyle={{ backgroundColor: theme.color.border.strong }}
-        inputInnerStyle={{
-          backgroundColor: theme.color.brand.primary,
-          borderColor: theme.color.brand.primary,
-        }}
-        inputDetailStyle={{ backgroundColor: theme.color.surface.base }}
       />
-    </View>
+    </AppView>
   )
 }
 
@@ -219,10 +212,4 @@ const $stepper: ThemedStyle<ViewStyle> = ({ space }) => ({
   justifyContent: "space-between",
   gap: space[3],
 })
-const $switchTarget: ViewStyle = {
-  minWidth: 48,
-  minHeight: 48,
-  justifyContent: "center",
-  alignItems: "center",
-}
 const $stepButton: ViewStyle = { minWidth: 48, minHeight: 48 }

@@ -4,6 +4,7 @@ import { fireEvent, render } from "@testing-library/react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 
 import { ThemeProvider } from "@/theme/context"
+import { SakinaTamaguiProvider } from "@/theme/tamagui-provider"
 import { storage } from "@/utils/storage"
 
 import { SakinaStatusPreviewScreen } from "./SakinaStatusPreviewScreen"
@@ -21,13 +22,15 @@ const Stack = createNativeStackNavigator()
 function renderPreview() {
   const screen = render(
     <ThemeProvider>
-      <NavigationContainer>
-        <SafeAreaProvider>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="SakinaStatus" component={SakinaStatusPreviewScreen} />
-          </Stack.Navigator>
-        </SafeAreaProvider>
-      </NavigationContainer>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="SakinaStatus" component={SakinaStatusPreviewScreen} />
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
     </ThemeProvider>,
   )
   fireEvent.press(screen.getByRole("button", { name: "English · LTR" }))

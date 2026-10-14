@@ -24,3 +24,7 @@ Before exploring the codebase, read `docs/agents/domain.md`.
 ### Native presentation
 
 Before changing or reviewing layout, typography, RTL/LTR or system surfaces, read `docs/agents/native-verification.md`.
+
+### UI Components
+
+Before adding, changing or reviewing UI components, read `docs/design/tamagui-integration.md`.

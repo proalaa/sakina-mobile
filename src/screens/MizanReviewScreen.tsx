@@ -1,11 +1,11 @@
 import { useState } from "react"
 import { View, ViewStyle } from "react-native"
 
-import { Button } from "@/components/Button"
-import { MizanReviewSection } from "@/components/MizanReviewSection"
 import { SakinaSettingsPreview } from "@/components/sakina/SakinaSettingsPreview"
-import { Screen } from "@/components/Screen"
-import { Text } from "@/components/Text"
+import { AppButton } from "@/components/ui"
+import { AppReviewSection } from "@/components/ui"
+import { AppScreen } from "@/components/ui"
+import { AppText } from "@/components/ui"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage, MizanTextVariant } from "@/theme/mizan"
 import type { ThemedStyle } from "@/theme/types"
@@ -70,45 +70,45 @@ export function MizanReviewScreen() {
   const labels = copy[language]
 
   return (
-    <Screen
+    <AppScreen
       preset="scroll"
       safeAreaEdges={["top", "bottom", "start", "end"]}
       contentContainerStyle={[themed($content), language === "ar" ? $rtl : $ltr]}
     >
-      <Text
+      <AppText
         text={labels.title}
         variant="display-sm"
         language={language}
         accessibilityRole="header"
       />
-      <Text
+      <AppText
         text={labels.intro}
         variant="body-sm"
         language={language}
         style={{ color: theme.color.text.secondary }}
       />
 
-      <MizanReviewSection title={labels.controls} language={language}>
+      <AppReviewSection title={labels.controls} language={language}>
         <View style={themed($controls)}>
-          <Button
+          <AppButton
             text={labels.light}
-            preset={themeContextOverride === "light" ? "primary" : "secondary"}
+            variant={themeContextOverride === "light" ? "primary" : "secondary"}
             language={language}
             accessibilityState={{ selected: themeContextOverride === "light" }}
             onPress={() => setThemeContextOverride("light")}
             style={$control}
           />
-          <Button
+          <AppButton
             text={labels.dark}
-            preset={themeContextOverride === "dark" ? "primary" : "secondary"}
+            variant={themeContextOverride === "dark" ? "primary" : "secondary"}
             language={language}
             accessibilityState={{ selected: themeContextOverride === "dark" }}
             onPress={() => setThemeContextOverride("dark")}
             style={$control}
           />
-          <Button
+          <AppButton
             text={labels.system}
-            preset={themeContextOverride === undefined ? "primary" : "secondary"}
+            variant={themeContextOverride === undefined ? "primary" : "secondary"}
             language={language}
             accessibilityState={{ selected: themeContextOverride === undefined }}
             onPress={() => setThemeContextOverride(undefined)}
@@ -116,27 +116,27 @@ export function MizanReviewScreen() {
           />
         </View>
         <View style={themed($controls)}>
-          <Button
+          <AppButton
             text="العربية · RTL"
-            preset={language === "ar" ? "primary" : "secondary"}
+            variant={language === "ar" ? "primary" : "secondary"}
             language="ar"
             accessibilityState={{ selected: language === "ar" }}
             onPress={() => setLanguage("ar")}
             style={$control}
           />
-          <Button
+          <AppButton
             text="English · LTR"
-            preset={language === "en" ? "primary" : "secondary"}
+            variant={language === "en" ? "primary" : "secondary"}
             language="en"
             accessibilityState={{ selected: language === "en" }}
             onPress={() => setLanguage("en")}
             style={$control}
           />
         </View>
-      </MizanReviewSection>
+      </AppReviewSection>
 
-      <MizanReviewSection title={labels.typography} language={language}>
-        <Text
+      <AppReviewSection title={labels.typography} language={language}>
+        <AppText
           text={labels.fonts}
           variant="body-sm"
           language={language}
@@ -144,50 +144,50 @@ export function MizanReviewScreen() {
         />
         {variants.map((variant) => (
           <View key={variant} style={themed($sample)}>
-            <Text
+            <AppText
               text={variant}
               variant="caption"
               language="en"
               style={{ color: theme.color.text.secondary }}
             />
-            <Text text={labels.sample} variant={variant} language={language} />
+            <AppText text={labels.sample} variant={variant} language={language} />
           </View>
         ))}
-      </MizanReviewSection>
+      </AppReviewSection>
 
-      <MizanReviewSection title={labels.numbers} language={language}>
-        <Text text={labels.time} variant="body-sm" language={language} />
-        <Text text="00:44:12" variant="display-lg" language={language} numeric />
-        <Text text={labels.coordinates} variant="body-sm" language={language} />
-        <Text text="15.3694° N, 44.1910° E" variant="body-sm" language="en" numeric />
-      </MizanReviewSection>
+      <AppReviewSection title={labels.numbers} language={language}>
+        <AppText text={labels.time} variant="body-sm" language={language} />
+        <AppText text="00:44:12" variant="display-lg" language={language} numeric />
+        <AppText text={labels.coordinates} variant="body-sm" language={language} />
+        <AppText text="15.3694° N, 44.1910° E" variant="body-sm" language="en" numeric />
+      </AppReviewSection>
 
       <SakinaSettingsPreview language={language} />
 
-      <MizanReviewSection title={labels.actions} language={language}>
-        <Text
+      <AppReviewSection title={labels.actions} language={language}>
+        <AppText
           text={complete ? labels.complete : labels.ready}
           variant="body-lg"
           language={language}
           accessibilityLiveRegion="polite"
         />
-        <Button
+        <AppButton
           text={labels.run}
-          preset="primary"
+          variant="primary"
           language={language}
           disabled={complete}
           onPress={() => setComplete(true)}
         />
-        <Button
+        <AppButton
           text={labels.reset}
-          preset="secondary"
+          variant="secondary"
           language={language}
           disabled={!complete}
           onPress={() => setComplete(false)}
         />
-        <Button text={labels.unavailable} preset="primary" language={language} disabled />
-      </MizanReviewSection>
-    </Screen>
+        <AppButton text={labels.unavailable} variant="primary" language={language} disabled />
+      </AppReviewSection>
+    </AppScreen>
   )
 }
 

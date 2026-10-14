@@ -2,9 +2,9 @@ import { FC } from "react"
 import { Image, ImageStyle, TextStyle, View, ViewStyle } from "react-native"
 import { router } from "expo-router"
 
-import { Button } from "@/components/Button"
-import { Screen } from "@/components/Screen"
-import { Text } from "@/components/Text"
+import { AppButton } from "@/components/ui"
+import { AppScreen } from "@/components/ui"
+import { AppText } from "@/components/ui"
 import { isRTL } from "@/i18n"
 import { useAppTheme } from "@/theme/context"
 import { $styles } from "@/theme/styles"
@@ -20,16 +20,16 @@ export const WelcomeScreen: FC = function WelcomeScreen() {
   const $bottomContainerInsets = useSafeAreaInsetsStyle(["bottom"])
 
   return (
-    <Screen preset="fixed" contentContainerStyle={$styles.flex1}>
+    <AppScreen preset="fixed" contentContainerStyle={$styles.flex1}>
       <View style={themed($topContainer)}>
         <Image style={themed($welcomeLogo)} source={welcomeLogo} resizeMode="contain" />
-        <Text
+        <AppText
           testID="welcome-heading"
           style={themed($welcomeHeading)}
           tx="welcomeScreen:readyForLaunch"
-          preset="heading"
+          variant="display-lg"
         />
-        <Text tx="welcomeScreen:exciting" preset="subheading" />
+        <AppText tx="welcomeScreen:exciting" variant="headline" />
         <Image
           style={$welcomeFace}
           source={welcomeFace}
@@ -39,21 +39,21 @@ export const WelcomeScreen: FC = function WelcomeScreen() {
       </View>
 
       <View style={themed([$bottomContainer, $bottomContainerInsets])}>
-        <Text tx="welcomeScreen:postscript" size="md" />
-        <Button
+        <AppText tx="welcomeScreen:postscript" />
+        <AppButton
           text="مراجعة ميزان · Mizan review"
-          preset="primary"
+          variant="primary"
           language="ar"
           onPress={() => router.push("/mizan")}
         />
-        <Button
+        <AppButton
           text="حالة سكينة · Sakina status"
-          preset="secondary"
+          variant="secondary"
           language="ar"
           onPress={() => router.push("/sakina-status")}
         />
       </View>
-    </Screen>
+    </AppScreen>
   )
 }
 

@@ -1,23 +1,17 @@
-import {
-  Image,
-  ImageStyle,
-  StyleProp,
-  TouchableOpacity,
-  TouchableOpacityProps,
-  View,
-  ViewProps,
-  ViewStyle,
-} from "react-native"
+import { ComponentProps } from "react"
+import { Image, ImageStyle, StyleProp, StyleSheet, ViewStyle } from "react-native"
+import { Button as TamaguiButton, ButtonProps } from "@tamagui/button"
+import { View as TamaguiView } from "@tamagui/core"
 
 import { useAppTheme } from "@/theme/context"
 
-export type IconTypes = keyof typeof iconRegistry
+export type AppIconTypes = keyof typeof iconRegistry
 
-type BaseIconProps = {
+type AppBaseIconProps = {
   /**
    * The name of the icon
    */
-  icon: IconTypes
+  icon: AppIconTypes
 
   /**
    * An optional tint color for the icon
@@ -40,17 +34,18 @@ type BaseIconProps = {
   containerStyle?: StyleProp<ViewStyle>
 }
 
-type PressableIconProps = Omit<TouchableOpacityProps, "style"> & BaseIconProps
-type IconProps = Omit<ViewProps, "style"> & BaseIconProps
+type AppPressableIconProps = Omit<ButtonProps, "style" | "icon" | "size" | "color"> &
+  AppBaseIconProps
+type AppIconProps = Omit<ComponentProps<typeof TamaguiView>, "style" | "color" | "size"> &
+  AppBaseIconProps
 
 /**
  * A component to render a registered icon.
- * It is wrapped in a <TouchableOpacity />
- * @see [Documentation and Examples]{@link https://docs.infinite.red/ignite-cli/boilerplate/app/components/Icon/}
- * @param {PressableIconProps} props - The props for the `PressableIcon` component.
- * @returns {JSX.Element} The rendered `PressableIcon` component.
+ * Tamagui handles press interaction; the image resolves a registered asset.
+ * @param {AppPressableIconProps} props - The props for the `AppPressableIcon` component.
+ * @returns {JSX.Element} The rendered `AppPressableIcon` component.
  */
-export function PressableIcon(props: PressableIconProps) {
+export function AppPressableIcon(props: AppPressableIconProps) {
   const {
     icon,
     color,
@@ -64,26 +59,39 @@ export function PressableIcon(props: PressableIconProps) {
 
   const $imageStyle: StyleProp<ImageStyle> = [
     $imageStyleBase,
-    { tintColor: color ?? theme.colors.text },
+    { tintColor: color ?? theme.color.text.primary },
     size !== undefined && { width: size, height: size },
     $imageStyleOverride,
   ]
 
   return (
-    <TouchableOpacity {...pressableProps} style={$containerStyleOverride}>
+    <TamaguiButton
+      unstyled
+      minWidth="$12"
+      minHeight="$12"
+      alignItems="center"
+      justifyContent="center"
+      backgroundColor="transparent"
+      borderRadius="$md"
+      pressStyle={$pressed}
+      focusStyle={$focus}
+      focusVisibleStyle={$focus}
+      opacity={pressableProps.disabled ? 0.5 : 1}
+      {...pressableProps}
+      style={StyleSheet.flatten($containerStyleOverride)}
+    >
       <Image style={$imageStyle} source={iconRegistry[icon]} />
-    </TouchableOpacity>
+    </TamaguiButton>
   )
 }
 
 /**
  * A component to render a registered icon.
- * It is wrapped in a <View />, use `PressableIcon` if you want to react to input
- * @see [Documentation and Examples]{@link https://docs.infinite.red/ignite-cli/boilerplate/app/components/Icon/}
- * @param {IconProps} props - The props for the `Icon` component.
- * @returns {JSX.Element} The rendered `Icon` component.
+ * It is wrapped in a <TamaguiView />, use `AppPressableIcon` if you want to react to input
+ * @param {AppIconProps} props - The props for the `AppIcon` component.
+ * @returns {JSX.Element} The rendered `AppIcon` component.
  */
-export function Icon(props: IconProps) {
+export function AppIcon(props: AppIconProps) {
   const {
     icon,
     color,
@@ -97,15 +105,15 @@ export function Icon(props: IconProps) {
 
   const $imageStyle: StyleProp<ImageStyle> = [
     $imageStyleBase,
-    { tintColor: color ?? theme.colors.text },
+    { tintColor: color ?? theme.color.text.primary },
     size !== undefined && { width: size, height: size },
     $imageStyleOverride,
   ]
 
   return (
-    <View {...viewProps} style={$containerStyleOverride}>
+    <TamaguiView {...viewProps} style={StyleSheet.flatten($containerStyleOverride)}>
       <Image style={$imageStyle} source={iconRegistry[icon]} />
-    </View>
+    </TamaguiView>
   )
 }
 
@@ -128,3 +136,10 @@ export const iconRegistry = {
 const $imageStyleBase: ImageStyle = {
   resizeMode: "contain",
 }
+
+const $pressed = { backgroundColor: "$mizanSurfaceHover" } as const
+const $focus = {
+  outlineColor: "$mizanBorderFocus",
+  outlineWidth: 2,
+  outlineStyle: "solid",
+} as const

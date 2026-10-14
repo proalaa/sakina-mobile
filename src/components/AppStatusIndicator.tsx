@@ -1,34 +1,35 @@
-import { View, ViewStyle } from "react-native"
+import { ViewStyle } from "react-native"
+import { View as TamaguiView } from "@tamagui/core"
 
-import { Text } from "@/components/Text"
+import { AppText } from "@/components/AppText"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage } from "@/theme/mizan"
 import type { ThemedStyle } from "@/theme/types"
 
-export type MizanStatusTone = "neutral" | "info" | "success" | "warning" | "error"
+export type AppStatusTone = "neutral" | "info" | "success" | "warning" | "error"
 
-export function MizanStatusIndicator({
+export function AppStatusIndicator({
   label,
   language,
   tone = "neutral",
 }: {
   label: string
   language: MizanLanguage
-  tone?: MizanStatusTone
+  tone?: AppStatusTone
 }) {
   const { themed } = useAppTheme()
 
   return (
-    <View style={themed((theme) => $indicator(theme, tone))}>
-      <View style={themed((theme) => $dot(theme, tone))} importantForAccessibility="no" />
-      <Text text={label} variant="label-md" language={language} />
-    </View>
+    <TamaguiView style={themed((theme) => $indicator(theme, tone))}>
+      <TamaguiView style={themed((theme) => $dot(theme, tone))} importantForAccessibility="no" />
+      <AppText text={label} variant="label-md" language={language} />
+    </TamaguiView>
   )
 }
 
 const $indicator = (
   theme: Parameters<ThemedStyle<ViewStyle>>[0],
-  tone: MizanStatusTone,
+  tone: AppStatusTone,
 ): ViewStyle => {
   const { space, radii, color } = theme
   const backgroundColor = {
@@ -50,7 +51,7 @@ const $indicator = (
   }
 }
 
-const $dot = (theme: Parameters<ThemedStyle<ViewStyle>>[0], tone: MizanStatusTone): ViewStyle => {
+const $dot = (theme: Parameters<ThemedStyle<ViewStyle>>[0], tone: AppStatusTone): ViewStyle => {
   const { space, color } = theme
   const dotColor = {
     neutral: color.text.secondary,

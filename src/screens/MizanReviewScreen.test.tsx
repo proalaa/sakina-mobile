@@ -3,9 +3,10 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { fireEvent, render } from "@testing-library/react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 
-import { Text } from "@/components/Text"
+import { AppText } from "@/components/AppText"
 import { ThemeProvider } from "@/theme/context"
 import { useAppTheme } from "@/theme/context"
+import { SakinaTamaguiProvider } from "@/theme/tamagui-provider"
 import { storage } from "@/utils/storage"
 
 import { MizanReviewScreen } from "./MizanReviewScreen"
@@ -25,13 +26,15 @@ beforeEach(() => storage.clearAll())
 it("lets reviewers change direction and run/reset visibly labeled examples", () => {
   const { getByRole, getByText } = render(
     <ThemeProvider>
-      <NavigationContainer>
-        <SafeAreaProvider>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Mizan" component={MizanReviewScreen} />
-          </Stack.Navigator>
-        </SafeAreaProvider>
-      </NavigationContainer>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Mizan" component={MizanReviewScreen} />
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
     </ThemeProvider>,
   )
   expect(getByText("مراجعة ميزان")).toBeOnTheScreen()
@@ -63,7 +66,7 @@ it("lets reviewers change direction and run/reset visibly labeled examples", () 
 function NavigationSample() {
   const { navigationTheme } = useAppTheme()
   return (
-    <Text
+    <AppText
       text="Navigation surface"
       style={{
         backgroundColor: navigationTheme.colors.background,
@@ -77,20 +80,22 @@ function NavigationSample() {
 it("resolves light/dark review and navigation surfaces together through the provider", () => {
   const { getByRole, getByText } = render(
     <ThemeProvider>
-      <NavigationContainer>
-        <SafeAreaProvider>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Mizan">
-              {() => (
-                <>
-                  <MizanReviewScreen />
-                  <NavigationSample />
-                </>
-              )}
-            </Stack.Screen>
-          </Stack.Navigator>
-        </SafeAreaProvider>
-      </NavigationContainer>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Mizan">
+                {() => (
+                  <>
+                    <MizanReviewScreen />
+                    <NavigationSample />
+                  </>
+                )}
+              </Stack.Screen>
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
     </ThemeProvider>,
   )
   fireEvent.press(getByRole("button", { name: "English · LTR" }))
@@ -124,13 +129,15 @@ it("resolves light/dark review and navigation surfaces together through the prov
 it("demonstrates accessible settings defaults, retained continuation value, and next-session guidance", () => {
   const { getAllByText, getByLabelText, getByRole, getByText, queryByText } = render(
     <ThemeProvider>
-      <NavigationContainer>
-        <SafeAreaProvider>
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Mizan" component={MizanReviewScreen} />
-          </Stack.Navigator>
-        </SafeAreaProvider>
-      </NavigationContainer>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Mizan" component={MizanReviewScreen} />
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
     </ThemeProvider>,
   )
 

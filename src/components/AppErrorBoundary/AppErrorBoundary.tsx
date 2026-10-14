@@ -1,8 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from "react"
 
-import { ErrorDetails } from "./ErrorDetails"
+import { AppErrorDetails } from "./AppErrorDetails"
 
-interface Props {
+export interface AppErrorBoundaryProps {
   children: ReactNode
   catchErrors: "always" | "dev" | "prod" | "never"
 }
@@ -19,10 +19,10 @@ interface State {
  * components can be error boundaries.
  * @see [Documentation and Examples]{@link https://docs.infinite.red/ignite-cli/concept/Error-Boundary/}
  * @see [React Error Boundaries]{@link https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary}
- * @param {Props} props - The props for the `ErrorBoundary` component.
+ * @param {AppErrorBoundaryProps} props - The props for the `ErrorBoundary` component.
  * @returns {JSX.Element} The rendered `ErrorBoundary` component.
  */
-export class ErrorBoundary extends Component<Props, State> {
+export class AppErrorBoundary extends Component<AppErrorBoundaryProps, State> {
   state = { error: null, errorInfo: null }
 
   // If an error in a child is encountered, this will run
@@ -48,7 +48,10 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   // To avoid unnecessary re-renders
-  shouldComponentUpdate(nextProps: Readonly<Props>, nextState: Readonly<State>): boolean {
+  shouldComponentUpdate(
+    nextProps: Readonly<AppErrorBoundaryProps>,
+    nextState: Readonly<State>,
+  ): boolean {
     return nextState.error !== this.state.error
   }
 
@@ -64,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
   // Render an error UI if there's an error; otherwise, render children
   render() {
     return this.isEnabled() && this.state.error ? (
-      <ErrorDetails
+      <AppErrorDetails
         onReset={this.resetError}
         error={this.state.error}
         errorInfo={this.state.errorInfo}

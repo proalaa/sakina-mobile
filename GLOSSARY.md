@@ -59,3 +59,7 @@ _Avoid_: Sakina Theme
 **Sakina Theme**:
 The application-specific expression of Mizan for mosque silencing.
 _Avoid_: Mizan Core
+
+**UI Components**:
+The centralized reusable UI layer that expresses Mizan's design rules and is consumed by application screens and compositions.
+_Avoid_: A second design system, Sakina Theme

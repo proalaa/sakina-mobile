@@ -1,14 +1,15 @@
 import { ErrorInfo } from "react"
 import { ScrollView, TextStyle, View, ViewStyle } from "react-native"
 
-import { Button } from "@/components/Button"
-import { Icon } from "@/components/Icon"
-import { Screen } from "@/components/Screen"
-import { Text } from "@/components/Text"
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
 
-export interface ErrorDetailsProps {
+import { AppButton } from "../AppButton"
+import { AppIcon } from "../AppIcon"
+import { AppScreen } from "../AppScreen"
+import { AppText } from "../AppText"
+
+export interface AppErrorDetailsProps {
   error: Error
   errorInfo: ErrorInfo | null
   onReset(): void
@@ -16,42 +17,42 @@ export interface ErrorDetailsProps {
 
 /**
  * Renders the error details screen.
- * @param {ErrorDetailsProps} props - The props for the `ErrorDetails` component.
+ * @param {AppErrorDetailsProps} props - The props for the `ErrorDetails` component.
  * @returns {JSX.Element} The rendered `ErrorDetails` component.
  */
-export function ErrorDetails(props: ErrorDetailsProps) {
+export function AppErrorDetails(props: AppErrorDetailsProps) {
   const { themed } = useAppTheme()
   return (
-    <Screen
+    <AppScreen
       preset="fixed"
       safeAreaEdges={["top", "bottom"]}
       contentContainerStyle={themed($contentContainer)}
     >
       <View style={$topSection}>
-        <Icon icon="ladybug" size={64} />
-        <Text style={themed($heading)} preset="subheading" tx="errorScreen:title" />
-        <Text tx="errorScreen:friendlySubtitle" />
+        <AppIcon icon="ladybug" size={64} />
+        <AppText style={themed($heading)} variant="headline" tx="errorScreen:title" />
+        <AppText tx="errorScreen:friendlySubtitle" />
       </View>
 
       <ScrollView
         style={themed($errorSection)}
         contentContainerStyle={themed($errorSectionContentContainer)}
       >
-        <Text style={themed($errorContent)} weight="bold" text={`${props.error}`.trim()} />
-        <Text
+        <AppText style={themed($errorContent)} text={`${props.error}`.trim()} />
+        <AppText
           selectable
           style={themed($errorBacktrace)}
           text={`${props.errorInfo?.componentStack ?? ""}`.trim()}
         />
       </ScrollView>
 
-      <Button
-        preset="reversed"
+      <AppButton
+        variant="primary"
         style={themed($resetButton)}
         onPress={props.onReset}
         tx="errorScreen:reset"
       />
-    </Screen>
+    </AppScreen>
   )
 }
 

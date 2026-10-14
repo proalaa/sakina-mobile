@@ -1,24 +1,30 @@
 import { render } from "@testing-library/react-native"
 
-import { Text } from "@/components/Text"
+import { AppText } from "@/components/AppText"
 
 import { ThemeProvider } from "./context"
 import { SakinaTamaguiProvider } from "./tamagui-provider"
 
 jest.mock("@tamagui/core", () => {
   const React = require("react")
-  const { Text: AppText } = require("@/components/Text")
+  const { Text: NativeText, View } = require("react-native")
   return {
     createFont: (font: unknown) => font,
     createTamagui: (config: unknown) => config,
     createTokens: (tokens: unknown) => tokens,
+    Text: NativeText,
     TamaguiProvider: ({
       defaultTheme,
       children,
     }: {
       defaultTheme: string
       children: React.ReactNode
-    }) => React.createElement(AppText, { testID: "tamagui-theme" }, defaultTheme, children),
+    }) =>
+      React.createElement(
+        View,
+        { testID: "tamagui-theme", accessibilityLabel: defaultTheme },
+        children,
+      ),
   }
 })
 
@@ -27,21 +33,21 @@ describe("Sakina Tamagui provider", () => {
     const view = render(
       <ThemeProvider initialContext="light">
         <SakinaTamaguiProvider>
-          <Text>Screen content</Text>
+          <AppText>Screen content</AppText>
         </SakinaTamaguiProvider>
       </ThemeProvider>,
     )
 
-    expect(view.getByTestId("tamagui-theme").props.children[0]).toBe("light")
+    expect(view.getByTestId("tamagui-theme").props.accessibilityLabel).toBe("light")
 
     view.rerender(
       <ThemeProvider initialContext="dark">
         <SakinaTamaguiProvider>
-          <Text>Screen content</Text>
+          <AppText>Screen content</AppText>
         </SakinaTamaguiProvider>
       </ThemeProvider>,
     )
 
-    expect(view.getByTestId("tamagui-theme").props.children[0]).toBe("dark")
+    expect(view.getByTestId("tamagui-theme").props.accessibilityLabel).toBe("dark")
   })
 })

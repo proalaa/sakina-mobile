@@ -1,11 +1,10 @@
 import { PropsWithChildren } from "react"
-import { View, ViewStyle } from "react-native"
 
-import { MizanStatusIndicator, MizanStatusTone } from "@/components/MizanStatusIndicator"
-import { Text } from "@/components/Text"
+import { AppCard } from "@/components/ui"
+import { AppStatusIndicator, AppStatusTone } from "@/components/ui"
+import { AppText } from "@/components/ui"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage } from "@/theme/mizan"
-import type { ThemedStyle } from "@/theme/types"
 
 export function SakinaStatusCard({
   label,
@@ -21,17 +20,17 @@ export function SakinaStatusCard({
   description: string
   note?: string
   language: MizanLanguage
-  tone: MizanStatusTone
+  tone: AppStatusTone
 }>) {
-  const { themed, theme } = useAppTheme()
+  const { theme } = useAppTheme()
 
   return (
-    <View style={themed($card)}>
-      <MizanStatusIndicator label={label} language={language} tone={tone} />
-      <Text text={title} variant="headline" language={language} accessibilityRole="header" />
-      <Text text={description} variant="body-lg" language={language} />
+    <AppCard>
+      <AppStatusIndicator label={label} language={language} tone={tone} />
+      <AppText text={title} variant="headline" language={language} accessibilityRole="header" />
+      <AppText text={description} variant="body-lg" language={language} />
       {note ? (
-        <Text
+        <AppText
           text={note}
           variant="body-sm"
           language={language}
@@ -39,15 +38,6 @@ export function SakinaStatusCard({
         />
       ) : null}
       {children}
-    </View>
+    </AppCard>
   )
 }
-
-const $card: ThemedStyle<ViewStyle> = ({ color, elevation, radii, space }) => ({
-  ...elevation.flat,
-  backgroundColor: color.surface.base,
-  borderColor: color.border.subtle,
-  borderRadius: radii.lg,
-  padding: space[5],
-  gap: space[4],
-})

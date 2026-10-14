@@ -1,12 +1,12 @@
 import { useState } from "react"
 import { View, ViewStyle } from "react-native"
 
-import { Button } from "@/components/Button"
-import { MizanReviewSection } from "@/components/MizanReviewSection"
-import type { MizanStatusTone } from "@/components/MizanStatusIndicator"
 import { SakinaStatusCard } from "@/components/sakina/SakinaStatusCard"
-import { Screen } from "@/components/Screen"
-import { Text } from "@/components/Text"
+import type { AppStatusTone } from "@/components/ui"
+import { AppButton } from "@/components/ui"
+import { AppReviewSection } from "@/components/ui"
+import { AppScreen } from "@/components/ui"
+import { AppText } from "@/components/ui"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage } from "@/theme/mizan"
 import type { ThemedStyle } from "@/theme/types"
@@ -22,7 +22,7 @@ type Example =
   | "manualOverrideBlocked"
   | "resumed"
 
-type StatusCopy = { title: string; description: string; note?: string; tone: MizanStatusTone }
+type StatusCopy = { title: string; description: string; note?: string; tone: AppStatusTone }
 type PreviewCopy = {
   title: string
   intro: string
@@ -234,45 +234,45 @@ export function SakinaStatusPreviewScreen() {
   }
 
   return (
-    <Screen
+    <AppScreen
       preset="scroll"
       safeAreaEdges={["top", "bottom", "start", "end"]}
       contentContainerStyle={[themed($content), language === "ar" ? $rtl : $ltr]}
     >
-      <Text
+      <AppText
         text={labels.title}
         variant="display-sm"
         language={language}
         accessibilityRole="header"
       />
-      <Text
+      <AppText
         text={labels.intro}
         variant="body-sm"
         language={language}
         style={{ color: theme.color.text.secondary }}
       />
 
-      <MizanReviewSection title={labels.controls} language={language}>
+      <AppReviewSection title={labels.controls} language={language}>
         <View style={themed($controls)}>
-          <Button
+          <AppButton
             text={labels.light}
-            preset={themeContextOverride === "light" ? "primary" : "secondary"}
+            variant={themeContextOverride === "light" ? "primary" : "secondary"}
             language={language}
             accessibilityState={{ selected: themeContextOverride === "light" }}
             onPress={() => setThemeContextOverride("light")}
             style={$control}
           />
-          <Button
+          <AppButton
             text={labels.dark}
-            preset={themeContextOverride === "dark" ? "primary" : "secondary"}
+            variant={themeContextOverride === "dark" ? "primary" : "secondary"}
             language={language}
             accessibilityState={{ selected: themeContextOverride === "dark" }}
             onPress={() => setThemeContextOverride("dark")}
             style={$control}
           />
-          <Button
+          <AppButton
             text={labels.system}
-            preset={themeContextOverride === undefined ? "primary" : "secondary"}
+            variant={themeContextOverride === undefined ? "primary" : "secondary"}
             language={language}
             accessibilityState={{ selected: themeContextOverride === undefined }}
             onPress={() => setThemeContextOverride(undefined)}
@@ -280,32 +280,32 @@ export function SakinaStatusPreviewScreen() {
           />
         </View>
         <View style={themed($controls)}>
-          <Button
+          <AppButton
             text={labels.arabic}
-            preset={language === "ar" ? "primary" : "secondary"}
+            variant={language === "ar" ? "primary" : "secondary"}
             language="ar"
             accessibilityState={{ selected: language === "ar" }}
             onPress={() => setLanguage("ar")}
             style={$control}
           />
-          <Button
+          <AppButton
             text={labels.english}
-            preset={language === "en" ? "primary" : "secondary"}
+            variant={language === "en" ? "primary" : "secondary"}
             language="en"
             accessibilityState={{ selected: language === "en" }}
             onPress={() => setLanguage("en")}
             style={$control}
           />
         </View>
-      </MizanReviewSection>
+      </AppReviewSection>
 
-      <MizanReviewSection title={labels.states} language={language}>
+      <AppReviewSection title={labels.states} language={language}>
         <View style={themed($controls)}>
           {(Object.keys(labels.stateNames) as Example[]).map((name) => (
-            <Button
+            <AppButton
               key={name}
               text={labels.stateNames[name]}
-              preset={example === name ? "primary" : "secondary"}
+              variant={example === name ? "primary" : "secondary"}
               language={language}
               accessibilityState={{ selected: example === name }}
               onPress={() => selectExample(name)}
@@ -313,7 +313,7 @@ export function SakinaStatusPreviewScreen() {
             />
           ))}
         </View>
-      </MizanReviewSection>
+      </AppReviewSection>
 
       <SakinaStatusCard
         label={labels.stateNames[example]}
@@ -324,7 +324,7 @@ export function SakinaStatusPreviewScreen() {
         language={language}
       >
         {actionNotice ? (
-          <Text
+          <AppText
             text={actionNotice === "stop" ? labels.stopEffect : labels.resumeNotice}
             variant="body-sm"
             language={language}
@@ -332,9 +332,9 @@ export function SakinaStatusPreviewScreen() {
           />
         ) : null}
         {example === "applied" ? (
-          <Button
+          <AppButton
             text={labels.stop}
-            preset="secondary"
+            variant="secondary"
             language={language}
             onPress={stopSuppression}
           />
@@ -342,17 +342,22 @@ export function SakinaStatusPreviewScreen() {
         {example === "timeoutBlocked" ||
         example === "manualStopBlocked" ||
         example === "manualOverrideBlocked" ? (
-          <Button text={labels.resume} preset="primary" language={language} onPress={resumeVisit} />
+          <AppButton
+            text={labels.resume}
+            variant="primary"
+            language={language}
+            onPress={resumeVisit}
+          />
         ) : null}
       </SakinaStatusCard>
 
-      <Text
+      <AppText
         text={labels.demoOnly}
         variant="caption"
         language={language}
         style={{ color: theme.color.text.secondary }}
       />
-    </Screen>
+    </AppScreen>
   )
 }
 

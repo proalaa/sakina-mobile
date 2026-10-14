@@ -1,59 +1,46 @@
-# Shared Components on Tamagui Design
+# Mizan UI Components specification
 
-## Goal
+Accepted architecture for existing and future reusable UI. This replaces the earlier migration requirement to retain Ignite component APIs. [ADR 0002](../../adr/0002-tamagui-as-mizan-implementation-foundation.md) records the decision and dependency compatibility constraints; [the integration guide](../../design/tamagui-integration.md) describes usage.
 
-Move Sakina's shared presentation components to Tamagui primitives internally while retaining the existing component APIs and application behavior. This makes Tamagui the implementation foundation for future design-driven components without introducing a second design system.
+## Responsibilities
 
-## Context
+- **Mizan** defines independent design tokens, themes, typography and component specifications. ADR 0001 establishes the approved design sources.
+- **Tamagui** supplies primitives, interaction, selection, focus and accessibility behavior.
+- **UI Components** implement Mizan using Tamagui. Sakina screens and feature compositions consume `@/components/ui`.
 
-The app already has a Tamagui core configuration and provider. `src/theme/tamagui.mapping.ts` maps Mizan Core tokens and Sakina Theme values into Tamagui; the existing `ThemeProvider` still owns the theme preference and feeds the effective light or dark mode to `SakinaTamaguiProvider`.
+The dependency direction is Sakina → UI Components → Tamagui. Mizan definitions remain independent of Tamagui. Project Mizan tokens once into the implementation library; use the existing appearance preference source.
 
-Shared components currently combine React Native primitives with Sakina behavior such as translated copy, language-specific typography, RTL layout, safe-area handling, keyboard handling, accessibility, and native system bars. The conversion must preserve those responsibilities in the wrapper components.
+## Reusable component contract
 
-## Scope
+Reusable declarations, files and public types use the `App` prefix. The centralized entry point exposes explicit prefixed names, including AppButton, AppSwitch, AppCard, AppText, AppTextField, AppCheckbox, AppRadioGroup, shared compositions and native utilities. Feature-specific Sakina compositions keep their domain names. Compound library parts remain namespaced, for example AppRadioGroup.Item and AppRadioGroup.Indicator.
 
-Convert the shared presentation layer in component families:
+Use the smallest implementation that satisfies the actual requirement:
 
-- Text and text-bearing components: `Text`, `Button`, `Card`, `EmptyState`, `Header`, and `ListItem`.
-- Layout and form components: `Screen`, `TextField`, `Icon`, `PressableIcon`, and the shared `Toggle` with `Checkbox`, `Radio`, and `Switch`.
-- Mizan presentation components: `MizanStatusIndicator`, `MizanReviewSection`, and Sakina wrappers that compose them.
+1. Re-export a library primitive when it already meets Mizan.
+2. Use a styled primitive for Mizan appearance and variants.
+3. Add a thin wrapper only for required composition, localization or a verified platform/library gap.
 
-Use the corresponding Tamagui primitives internally where they fit: text and layout primitives, pressable/button primitives, input primitives, and styled containers. Keep React Native or platform-specific primitives at the seam where Tamagui does not replace their responsibility, including keyboard-aware scrolling, safe-area/system-bar integration, image rendering, and animation.
+Forward library behavior and practical props. Compose labels, helper text, icons and actions from shared components. Apply Mizan defaults rather than requiring screens to restyle each control. Component-specific metrics belong in the Mizan definition. Add a component only when an approved feature design needs it.
 
-`AutoImage`, icon asset resolution, and `ErrorBoundary` are utility/platform concerns and are not being converted as part of the shared presentation migration. No new UI component is introduced and no consumer is migrated to a new API.
+The former Ignite presets, generic Toggle interaction framework, accessory callback APIs and extensive per-layer control styling props are retired. Maintain one implementation per component. Do not restore a compatibility system alongside it or disable a library control's interaction/accessibility to rebuild those features on an outer press surface.
 
-## Design constraints
+## Required adapters
 
-- Mizan remains the single source of truth for color, spacing, radii, typography, and elevation. Tamagui config consumes the existing mappings; component implementations must not add parallel token values or new theme tables.
-- The existing theme preference and `ThemeProvider` remain authoritative. `SakinaTamaguiProvider` continues to receive effective light/dark state from `useAppTheme`.
-- Preserve current props, refs, callbacks, style override behavior, accessibility roles/state, and component composition contracts.
-- Preserve translation lookup and language overrides. Arabic and English typography continues to resolve through the current Mizan typography mapping.
-- Preserve RTL behavior, including language review surfaces and any explicit LTR isolation for numeric content.
-- Preserve native keyboard avoidance, safe-area behavior, navigation integration, and system-bar configuration.
-- Keep the integration on `@tamagui/core`; do not add the full Tamagui component package, compiler, or a second preference mechanism.
+AppText resolves canonical Arabic/English typography and isolates mixed-script numeric text. AppButton applies Mizan variants and typography while retaining library press behavior.
 
-## Migration approach
+AppSwitch applies the specified 44×24 track, 18px thumb and 48px interaction target. Its presentation uses LTR internal geometry mirrored for RTL; its semantic checked value is unchanged. The pinned native headless library omits checked accessibility state and does not filter its change callback when disabled. The wrapper supplies those guarantees, including uncontrolled callers, without adding another press surface.
 
-Convert one component family at a time, beginning with the core `Text` and layout wrappers that other components compose, then interactive components, then higher-level Mizan compositions. Maintain the public wrapper as the place for localization, theme adaptation, semantics, and compatibility. Use Tamagui's existing theme context and mapped tokens inside each wrapper.
+AppRadioGroup supplies native disabled accessibility state for individual options and disabled groups. Its context carries only disabled metadata; Tamagui owns selection and keyboard behavior. AppCheckbox keeps library checked/indeterminate handling and adds native accessibility exposure.
 
-When a required behavior cannot be expressed by a Tamagui primitive without changing a public contract or native behavior, retain the narrow React Native primitive for that behavior and document the seam. Avoid broad consumer rewrites and unrelated visual redesign.
+AppScreen, AppAutoImage and AppErrorBoundary retain their platform responsibilities: safe areas, keyboard-aware scrolling, system bars, image measurement and React error handling. A longer native utility does not justify a parallel primitive system. Remove library-gap adapters when a verified compatible version supplies their guarantees.
 
-## Acceptance criteria
+## Acceptance
 
-- Every in-scope shared presentation component uses Tamagui primitives for its applicable presentation layer while preserving its existing public API.
-- A preference change through the existing Sakina theme flow propagates to Tamagui, and representative rendered components resolve the correct light and dark Mizan/Sakina values.
-- English LTR and Arabic RTL output remain correct, including text variants, controls, and numeric isolation.
-- Existing callbacks, disabled/pressed states, accessibility semantics, refs, style overrides, screen scrolling, keyboard behavior, safe areas, and system bars remain intact.
-- No duplicate token definitions, theme preference state, or unnecessary Tamagui dependencies are introduced.
-- Build, lint, and relevant component tests pass; native visual checks cover representative Arabic/English and light/dark states where a device is available.
+- Existing reusable components, application imports and the central entry point follow this architecture and naming convention; aliases or relative paths cannot bypass it.
+- Mizan light/dark tokens, Arabic/English typography and component specifications govern defaults. No duplicate token scales or appearance preference mechanisms exist.
+- Real-control tests cover controlled/uncontrolled selection, disabled behavior, accessible names/states, theme propagation, numeric isolation and relevant refs. Application review flows continue to pass.
+- The existing repository check and CI enforce naming/import rules, TypeScript, lint and tests. Native presentation verification follows `docs/agents/native-verification.md`; tests and exports cannot replace device inspection.
 
-## Risks and response
+## Review judgement
 
-Tamagui primitives may differ from React Native in event, style, ref, text measurement, and accessibility details. Preserve the wrapper API, migrate in small families, and check rendered behavior at each family boundary. Tamagui may not cover certain native services; keep those services at the existing native seams.
-
-## Out of scope
-
-- New screen designs or components based on Sketch/Figma.
-- Replacing the existing theme preference, localization system, or RTL system.
-- A full Tamagui package/compiler adoption.
-- Changes to utility components unrelated to shared presentation.
+Each bespoke behavior must have a concrete requirement, a small local implementation and relevant verification. Keep proven library behavior in the library. Reject speculative variants, unused compatibility props and abstractions that add another interface without removing work from callers. Prefer composition when unrelated responsibilities would otherwise accumulate in a primitive.
