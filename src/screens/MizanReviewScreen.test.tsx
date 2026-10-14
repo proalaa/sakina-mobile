@@ -223,8 +223,13 @@ it("shows editable prayer activation windows and distinguishes unavailable praye
   fireEvent.press(getByRole("button", { name: "English · LTR" }))
   expect(getByText("Prayer activation windows")).toBeOnTheScreen()
   expect(getByText("Valid prayer data · example current window")).toBeOnTheScreen()
+  expect(getByText("Example current prayer window")).toBeOnTheScreen()
+  expect(getByText("Window start")).toBeOnTheScreen()
+  expect(getByText("Window end")).toBeOnTheScreen()
   expect(getByText("Unavailable prayer data")).toBeOnTheScreen()
-  expect(getByLabelText("Example current window · Asr: 15:07–16:07")).toBeOnTheScreen()
+  expect(getByLabelText("Window start: 15:07")).toBeOnTheScreen()
+  expect(getByLabelText("Local prayer time · example: 15:22")).toBeOnTheScreen()
+  expect(getByLabelText("Window end: 16:07")).toBeOnTheScreen()
   expect(getByLabelText("Example local timezone: UTC+03:00")).toBeOnTheScreen()
   expect(getByText("No city selection required")).toBeOnTheScreen()
   expect(
@@ -274,4 +279,5 @@ it("shows editable prayer activation windows and distinguishes unavailable praye
     writingDirection: "rtl",
   })
   expect(getByText("بيانات الصلاة غير متاحة")).toBeOnTheScreen()
+  expect(getByRole("button", { name: /تقليل.*الصلاة العادية.*قبل/ })).toBeOnTheScreen()
 })

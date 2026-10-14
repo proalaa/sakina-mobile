@@ -19,6 +19,14 @@ const copy = {
     intro:
       "These windows filter when prayer-window-filtered mode may begin a session. They are separate from maximum session duration.",
     valid: "Valid prayer data · example current window",
+    windowTitle: "Example current prayer window",
+    prayerName: "Asr",
+    prayerTime: "Local prayer time · example",
+    windowStart: "Window start",
+    windowEnd: "Window end",
+    startTime: "15:07",
+    prayerTimeValue: "15:22",
+    endTime: "16:07",
     unavailable: "Unavailable prayer data",
     unavailableDescription:
       "Prayer-window-filtered mode cannot start a new session without valid local prayer times. This example is unavailable.",
@@ -27,12 +35,9 @@ const copy = {
       "A prayer activation window filters when a session may begin; maximum session duration limits how long one session may last. Departure can end it sooner.",
     localInputs: "Local prayer times and timezone · examples only",
     localDhuhr: "Example local Dhuhr",
-    localAsr: "Example local Asr",
     timezone: "Example local timezone",
     timezoneValue: "UTC+03:00",
     noCity: "No city selection required",
-    current: "Example current window · Asr",
-    currentValue: "15:07–16:07",
     ordinary: "Ordinary prayer offsets",
     friday: "Friday offsets · anchored to local Dhuhr",
     fridayRule: "On Friday, this window replaces the ordinary Dhuhr window.",
@@ -42,6 +47,7 @@ const copy = {
     applies: "Applies next session",
     decrease: "Decrease",
     increase: "Increase",
+    offset: "offset",
     ordinaryName: "ordinary prayer",
     fridayName: "Friday",
     step: "Five-minute steps · 0–120 minutes",
@@ -51,6 +57,14 @@ const copy = {
     intro:
       "تحدد هذه النوافذ متى يمكن أن تبدأ جلسة في وضع التصفية بنوافذ الصلاة. وهي منفصلة عن المدة القصوى للجلسة.",
     valid: "بيانات الصلاة متاحة · نافذة حالية توضيحية",
+    windowTitle: "نافذة الصلاة الحالية التوضيحية",
+    prayerName: "العصر",
+    prayerTime: "وقت الصلاة المحلي · مثال",
+    windowStart: "بداية النافذة",
+    windowEnd: "نهاية النافذة",
+    startTime: "15:07",
+    prayerTimeValue: "15:22",
+    endTime: "16:07",
     unavailable: "بيانات الصلاة غير متاحة",
     unavailableDescription:
       "لا يمكن لوضع التصفية بنوافذ الصلاة بدء جلسة جديدة دون أوقات صلاة محلية صالحة. هذا المثال غير متاح.",
@@ -59,12 +73,9 @@ const copy = {
       "تحدد نافذة تفعيل الصلاة متى يمكن أن تبدأ الجلسة؛ أما المدة القصوى فتحدد طول الجلسة الواحدة. وقد تنتهي قبل ذلك عند رصد المغادرة.",
     localInputs: "أوقات الصلاة والمنطقة الزمنية المحلية · أمثلة فقط",
     localDhuhr: "الظهر المحلي التوضيحي",
-    localAsr: "العصر المحلي التوضيحي",
     timezone: "المنطقة الزمنية المحلية التوضيحية",
     timezoneValue: "UTC+03:00",
     noCity: "لا حاجة لاختيار مدينة",
-    current: "النافذة الحالية التوضيحية · العصر",
-    currentValue: "15:07–16:07",
     ordinary: "إزاحات الصلوات العادية",
     friday: "إزاحات الجمعة · مرتبطة بوقت الظهر المحلي",
     fridayRule: "تحل هذه النافذة يوم الجمعة محل نافذة الظهر العادية.",
@@ -74,6 +85,7 @@ const copy = {
     applies: "يُطبّق في الجلسة التالية",
     decrease: "تقليل",
     increase: "زيادة",
+    offset: "إزاحة",
     ordinaryName: "الصلاة العادية",
     fridayName: "الجمعة",
     step: "خطوات خمس دقائق · من 0 إلى 120 دقيقة",
@@ -90,7 +102,7 @@ const initialOffsets: Record<OffsetKind, number> = {
 }
 
 export function SakinaPrayerWindowsPreview({ language }: { language: MizanLanguage }) {
-  const { theme } = useAppTheme()
+  const { theme, themed } = useAppTheme()
   const [offsets, setOffsets] = useState(initialOffsets)
   const labels = copy[language]
 
@@ -103,14 +115,58 @@ export function SakinaPrayerWindowsPreview({ language }: { language: MizanLangua
         style={{ color: theme.color.text.secondary }}
       />
 
-      <AppCard style={$stateCard}>
+      <AppCard style={themed($windowHero)}>
         <AppStatusIndicator label={labels.valid} language={language} tone="success" />
+        <AppText
+          text={labels.windowTitle}
+          variant="label-md"
+          language={language}
+          style={{ color: theme.color.text.inverse }}
+        />
+        <AppView style={$prayerTime}>
+          <AppView style={$prayerCopy}>
+            <AppText
+              text={labels.prayerName}
+              variant="headline"
+              language={language}
+              style={{ color: theme.color.text.inverse }}
+            />
+            <AppText
+              text={labels.prayerTime}
+              variant="caption"
+              language={language}
+              style={{ color: theme.color.text.inverse }}
+            />
+          </AppView>
+          <AppText
+            text={labels.prayerTimeValue}
+            variant="display-sm"
+            language="en"
+            numeric
+            accessibilityLabel={`${labels.prayerName}: ${labels.prayerTimeValue}`}
+            style={{ color: theme.color.text.inverse }}
+          />
+        </AppView>
+        <AppView
+          style={[$timelineValues, language === "ar" ? $timelineRtl : $timelineLtr]}
+          accessibilityLabel={`${labels.windowStart} ${labels.startTime}; ${labels.prayerName} ${labels.prayerTimeValue}; ${labels.windowEnd} ${labels.endTime}`}
+        >
+          <TimeMark label={labels.windowStart} value={labels.startTime} language={language} />
+          <TimeMark label={labels.prayerTime} value={labels.prayerTimeValue} language={language} />
+          <TimeMark label={labels.windowEnd} value={labels.endTime} language={language} />
+        </AppView>
+        <AppView style={[$timelineTrack, language === "ar" ? $timelineRtl : $timelineLtr]}>
+          <AppView style={themed($timelineBefore)} />
+          <AppView style={themed($timelineMarker)} />
+          <AppView style={themed($timelineAfter)} />
+        </AppView>
+      </AppCard>
+
+      <AppCard style={$stateCard}>
         <AppText text={labels.localInputs} variant="label-md" language={language} />
         <ExampleValue label={labels.localDhuhr} value="12:15" language={language} />
-        <ExampleValue label={labels.localAsr} value="15:22" language={language} />
         <ExampleValue label={labels.timezone} value={labels.timezoneValue} language={language} />
         <AppText text={labels.noCity} variant="caption" language={language} />
-        <ExampleValue label={labels.current} value={labels.currentValue} language={language} />
       </AppCard>
 
       <AppCard style={$stateCard}>
@@ -171,13 +227,43 @@ function ExampleValue({
 }) {
   return (
     <AppView style={$exampleValue}>
-      <AppText text={label} variant="body-sm" language={language} />
+      <AppText text={label} variant="body-sm" language={language} flex={1} />
       <AppText
         text={value}
         variant="body-sm"
         language="en"
         numeric
         accessibilityLabel={`${label}: ${value}`}
+      />
+    </AppView>
+  )
+}
+
+function TimeMark({
+  label,
+  value,
+  language,
+}: {
+  label: string
+  value: string
+  language: MizanLanguage
+}) {
+  const { theme } = useAppTheme()
+  return (
+    <AppView style={$timeMark}>
+      <AppText
+        text={label}
+        variant="caption"
+        language={language}
+        style={{ color: theme.color.text.inverse }}
+      />
+      <AppText
+        text={value}
+        variant="label-md"
+        language="en"
+        numeric
+        accessibilityLabel={`${label}: ${value}`}
+        style={{ color: theme.color.text.inverse }}
       />
     </AppView>
   )
@@ -270,11 +356,11 @@ function OffsetControl({
   language: MizanLanguage
   onOffsetChange: (kind: OffsetKind, value: number) => void
 }) {
-  const description = `${name} ${edge} offset`
+  const description = `${name} ${edge} ${labels.offset}`
 
   return (
     <AppView style={$offsetRow}>
-      <AppText text={`${edge} ${name}`} variant="body-sm" language={language} />
+      <AppText text={`${edge} ${name}`} variant="body-sm" language={language} flex={1} />
       <AppButton
         text="−"
         variant="secondary"
@@ -284,13 +370,16 @@ function OffsetControl({
         onPress={() => onOffsetChange(kind, Math.max(0, value - 5))}
         style={$stepButton}
       />
-      <AppText
-        text={`${value} ${labels.minute}`}
-        variant="body-sm"
-        language={language}
-        numeric
-        accessibilityLabel={`${description}: ${value} ${labels.minute}`}
-      />
+      <AppView style={$offsetValue}>
+        <AppText
+          text={`${value}`}
+          variant="body-sm"
+          language="en"
+          numeric
+          accessibilityLabel={`${description}: ${value} ${labels.minute}`}
+        />
+        <AppText text={labels.minute} variant="body-sm" language={language} />
+      </AppView>
       <AppButton
         text="+"
         variant="secondary"
@@ -305,6 +394,47 @@ function OffsetControl({
 }
 
 const $stateCard: ViewStyle = { gap: 8, padding: 12 }
+const $windowHero: ThemedStyle<ViewStyle> = ({ color, radii, space }) => ({
+  backgroundColor: color.brand.primary,
+  borderColor: color.brand.primary,
+  borderRadius: radii.lg,
+  gap: space[3],
+})
+const $prayerTime: ViewStyle = {
+  flexDirection: "row",
+  alignItems: "flex-end",
+  justifyContent: "space-between",
+  gap: 12,
+}
+const $prayerCopy: ViewStyle = { flex: 1, gap: 4 }
+const $timelineValues: ViewStyle = {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  gap: 8,
+}
+const $timelineLtr: ViewStyle = { flexDirection: "row" }
+const $timelineRtl: ViewStyle = { flexDirection: "row-reverse" }
+const $timelineTrack: ViewStyle = {
+  height: 8,
+  flexDirection: "row",
+  alignItems: "stretch",
+  overflow: "hidden",
+  borderRadius: 9999,
+}
+const $timelineBefore: ThemedStyle<ViewStyle> = ({ color }) => ({
+  flex: 1,
+  backgroundColor: color.text.inverse,
+  opacity: 0.55,
+})
+const $timelineMarker: ThemedStyle<ViewStyle> = ({ color }) => ({
+  width: 3,
+  backgroundColor: color.text.inverse,
+})
+const $timelineAfter: ThemedStyle<ViewStyle> = ({ color }) => ({
+  flex: 3,
+  backgroundColor: color.brand.accent,
+})
+const $timeMark: ViewStyle = { flex: 1, gap: 2 }
 const $exampleValue: ViewStyle = {
   flexDirection: "row",
   alignItems: "center",
@@ -317,6 +447,11 @@ const $offsetRow: ViewStyle = {
   gap: 8,
   minHeight: 48,
   flexWrap: "wrap",
+}
+const $offsetValue: ViewStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 4,
 }
 const $stepButton: ViewStyle = { minWidth: 48, minHeight: 48 }
 const $offsetGroup: ThemedStyle<ViewStyle> = ({ space, color }) => ({
