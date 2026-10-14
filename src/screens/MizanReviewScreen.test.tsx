@@ -167,7 +167,7 @@ it("demonstrates accessible settings defaults, retained continuation value, and 
     getByText("Inactive while Silence outside prayer windows is on. Your preference is retained."),
   ).toBeOnTheScreen()
   expect(getByRole("switch", { name: "Start on Device Boot", checked: false })).toBeOnTheScreen()
-  expect(getAllByText("Applies next session", { exact: true })).toHaveLength(3)
+  expect(getAllByText("Applies next session", { exact: true })).toHaveLength(5)
   expect(getByLabelText("Maximum session duration: 60 min")).toBeOnTheScreen()
 
   fireEvent.press(getByRole("switch", { name: "Silence outside prayer windows" }))
@@ -203,4 +203,75 @@ it("demonstrates accessible settings defaults, retained continuation value, and 
   expect(
     getByRole("button", { name: "Decrease maximum session duration", disabled: true }),
   ).toBeOnTheScreen()
+})
+
+it("shows editable prayer activation windows and distinguishes unavailable prayer data", () => {
+  const { getAllByText, getByLabelText, getByRole, getByText } = render(
+    <ThemeProvider>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Mizan" component={MizanReviewScreen} />
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
+    </ThemeProvider>,
+  )
+
+  fireEvent.press(getByRole("button", { name: "English · LTR" }))
+  expect(getByText("Prayer activation windows")).toBeOnTheScreen()
+  expect(getByText("Valid prayer data · example current window")).toBeOnTheScreen()
+  expect(getByText("Unavailable prayer data")).toBeOnTheScreen()
+  expect(getByLabelText("Example current window · Asr: 15:07–16:07")).toBeOnTheScreen()
+  expect(getByLabelText("Example local timezone: UTC+03:00")).toBeOnTheScreen()
+  expect(getByText("No city selection required")).toBeOnTheScreen()
+  expect(
+    getByText(
+      "Mosque-presence mode does not require prayer-time data. Prayer-window-filtered mode does.",
+    ),
+  ).toBeOnTheScreen()
+  expect(
+    getByText(
+      "A prayer activation window filters when a session may begin; maximum session duration limits how long one session may last. Departure can end it sooner.",
+    ),
+  ).toBeOnTheScreen()
+  expect(getByText("Local prayer times and timezone · examples only")).toBeOnTheScreen()
+
+  expect(getByLabelText("ordinary prayer before offset: 15 min")).toBeOnTheScreen()
+  expect(getByLabelText("ordinary prayer after offset: 45 min")).toBeOnTheScreen()
+  expect(getByLabelText("Friday before offset: 30 min")).toBeOnTheScreen()
+  expect(getByLabelText("Friday after offset: 60 min")).toBeOnTheScreen()
+  expect(getByText("On Friday, this window replaces the ordinary Dhuhr window.")).toBeOnTheScreen()
+
+  fireEvent.press(getByRole("button", { name: "Increase ordinary prayer before offset" }))
+  expect(getByLabelText("ordinary prayer before offset: 20 min")).toBeOnTheScreen()
+  for (let step = 0; step < 20; step += 1) {
+    fireEvent.press(getByRole("button", { name: "Increase ordinary prayer before offset" }))
+  }
+  expect(getByLabelText("ordinary prayer before offset: 120 min")).toBeOnTheScreen()
+  expect(
+    getByRole("button", { name: "Increase ordinary prayer before offset", disabled: true }),
+  ).toBeOnTheScreen()
+  expect(getByLabelText("Friday before offset: 30 min")).toBeOnTheScreen()
+  expect(getAllByText("Applies next session", { exact: true })).toHaveLength(5)
+
+  fireEvent.press(getByRole("button", { name: "Decrease Friday after offset" }))
+  expect(getByLabelText("Friday after offset: 55 min")).toBeOnTheScreen()
+  for (let step = 0; step < 11; step += 1) {
+    fireEvent.press(getByRole("button", { name: "Decrease Friday after offset" }))
+  }
+  expect(getByLabelText("Friday after offset: 0 min")).toBeOnTheScreen()
+  expect(
+    getByRole("button", { name: "Decrease Friday after offset", disabled: true }),
+  ).toBeOnTheScreen()
+
+  fireEvent.press(getByRole("button", { name: "العربية · RTL" }))
+  expect(getByText("نوافذ تفعيل الصلاة")).toHaveStyle({
+    direction: "rtl",
+    textAlign: "auto",
+    writingDirection: "rtl",
+  })
+  expect(getByText("بيانات الصلاة غير متاحة")).toBeOnTheScreen()
 })
