@@ -281,3 +281,78 @@ it("shows editable prayer activation windows and distinguishes unavailable praye
   expect(getByText("بيانات الصلاة غير متاحة")).toBeOnTheScreen()
   expect(getByRole("button", { name: /تقليل.*الصلاة العادية.*قبل/ })).toBeOnTheScreen()
 })
+
+it("shows untested Android diagnostics without claiming device validation", () => {
+  const { getByLabelText, getByRole, getByText, queryByText } = render(
+    <ThemeProvider>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Mizan" component={MizanReviewScreen} />
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
+    </ThemeProvider>,
+  )
+
+  fireEvent.press(getByRole("button", { name: "English · LTR" }))
+  expect(getByText("Android diagnostics")).toBeOnTheScreen()
+  expect(getByLabelText("Detection timing: Untested")).toBeOnTheScreen()
+  expect(getByLabelText("End-to-end sound-application timing: Untested")).toBeOnTheScreen()
+  expect(getByLabelText("Observed mosque visits: Unavailable")).toBeOnTheScreen()
+  expect(getByLabelText("Detected mosque proximity: Unavailable")).toBeOnTheScreen()
+  expect(getByLabelText("Battery impact: Untested")).toBeOnTheScreen()
+  expect(getByText("Sound mechanism not validated")).toBeOnTheScreen()
+  expect(getByText("Example prerequisite: location unavailable")).toBeOnTheScreen()
+  expect(getByText("Example prerequisite: mosque data unavailable")).toBeOnTheScreen()
+  expect(queryByText(/20\/20|100%|1\.6/)).toBeNull()
+})
+
+it("labels every synthetic diagnostic observation and clears only example state", () => {
+  const { getByLabelText, getByRole, getByText, queryByText } = render(
+    <ThemeProvider>
+      <SakinaTamaguiProvider>
+        <NavigationContainer>
+          <SafeAreaProvider>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="Mizan" component={MizanReviewScreen} />
+            </Stack.Navigator>
+          </SafeAreaProvider>
+        </NavigationContainer>
+      </SakinaTamaguiProvider>
+    </ThemeProvider>,
+  )
+
+  fireEvent.press(getByRole("button", { name: "English · LTR" }))
+  expect(
+    getByRole("button", { name: "Clear diagnostic example", disabled: true }),
+  ).toBeOnTheScreen()
+  fireEvent.press(getByRole("button", { name: "Show diagnostic example" }))
+  expect(getByText("Synthetic observation example · not device validation")).toBeOnTheScreen()
+  expect(
+    getByLabelText("Detection timing: Example only · detection delay 8 seconds"),
+  ).toBeOnTheScreen()
+  expect(
+    getByLabelText("Observed mosque visits: Example only · observed arrival"),
+  ).toBeOnTheScreen()
+  expect(
+    getByLabelText("Detected mosque proximity: Example only · proximity detected after arrival"),
+  ).toBeOnTheScreen()
+  expect(getByLabelText("End-to-end sound-application timing: Untested")).toBeOnTheScreen()
+  expect(getByLabelText("Battery impact: Untested")).toBeOnTheScreen()
+  expect(queryByText(/verified|100%|20\/20|1\.6/i)).toBeNull()
+  fireEvent.press(getByRole("button", { name: "Dark" }))
+  fireEvent.press(getByRole("button", { name: "العربية · RTL" }))
+  expect(getByText("فحوصات أندرويد")).toHaveStyle({
+    direction: "rtl",
+    writingDirection: "rtl",
+    color: "#EDF5F1",
+  })
+  expect(getByText("مثال ملاحظة مصطنعة · ليس تحققاً على الجهاز")).toBeOnTheScreen()
+  fireEvent.press(getByRole("button", { name: "مسح مثال الفحص" }))
+  expect(getByLabelText("زمن الكشف: غير مختبر")).toBeOnTheScreen()
+  expect(getByLabelText("القرب المكتشف من المسجد: غير متاح")).toBeOnTheScreen()
+  expect(queryByText("مثال فقط · تأخر الكشف 8 ثوانٍ")).toBeNull()
+})

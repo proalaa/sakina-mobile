@@ -1,3 +1,5 @@
+import { sakinaDiagnosticsPreviewTranslations } from "./sakinaDiagnosticsPreview"
+
 const en = {
   common: {
     ok: "OK!",
@@ -23,6 +25,7 @@ const en = {
       button: "Let's try this again",
     },
   },
+  sakinaDiagnosticsPreview: sakinaDiagnosticsPreviewTranslations.en,
 }
 
 export default en

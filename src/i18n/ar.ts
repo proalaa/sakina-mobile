@@ -1,4 +1,5 @@
 import { Translations } from "./en"
+import { sakinaDiagnosticsPreviewTranslations } from "./sakinaDiagnosticsPreview"
 
 const ar: Translations = {
   common: {
@@ -25,6 +26,7 @@ const ar: Translations = {
       button: "لنحاول هذا مرّة أخرى",
     },
   },
+  sakinaDiagnosticsPreview: sakinaDiagnosticsPreviewTranslations.ar,
 }
 
 export default ar

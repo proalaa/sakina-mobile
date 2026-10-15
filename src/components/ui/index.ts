@@ -28,3 +28,5 @@ export type { AppListItemProps } from "../AppListItem"
 export type { AppEmptyStateProps } from "../AppEmptyState"
 export type { AppAutoImageProps } from "../AppAutoImage"
 export type { AppIconTypes } from "../AppIcon"
+
+export { AppCallout } from "../AppCallout"

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { View, ViewStyle } from "react-native"
 
+import { SakinaDiagnosticsPreview } from "@/components/sakina/SakinaDiagnosticsPreview"
 import { SakinaPrayerWindowsPreview } from "@/components/sakina/SakinaPrayerWindowsPreview"
 import { SakinaSettingsPreview } from "@/components/sakina/SakinaSettingsPreview"
 import { AppButton } from "@/components/ui"
@@ -165,6 +166,7 @@ export function MizanReviewScreen() {
 
       <SakinaSettingsPreview language={language} />
       <SakinaPrayerWindowsPreview language={language} />
+      <SakinaDiagnosticsPreview language={language} />
 
       <AppReviewSection title={labels.actions} language={language}>
         <AppText
