@@ -2,13 +2,11 @@
 
 Use this procedure when implementing or reviewing layout, text direction, fonts, mixed-script values, scaling or system surfaces.
 
-## Preflight
+## Native inspection availability
 
-1. Confirm the affected platform first. Recheck tool/device availability for the current task; previous-session setup results may be stale.
-2. Run `pnpm android:preflight`. It finds adb from PATH, SDK environment variables or standard user SDK paths, then requires an authorized target. For multiple devices, set `ANDROID_SERIAL` explicitly.
-3. If platform-tools or a target is missing, configure them through Android Studio or connect an authorized device. Record native verification as pending until the target is available.
-
-The preflight reads device availability; it does not change language, sound, permissions or other device settings.
+1. Confirm the affected platform first. Use an already available authorized Android device or emulator for native inspection.
+2. Agents must not run `pnpm android:preflight` or request approval to run it. Device setup is optional and performed only when the user explicitly requests it.
+3. When no authorized target is available, record native verification as pending and continue implementation and automated checks.
 
 ## Inspect the running app
 

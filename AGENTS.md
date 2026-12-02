@@ -28,3 +28,7 @@ Before changing or reviewing layout, typography, RTL/LTR or system surfaces, rea
 ### UI Components
 
 Before adding, changing or reviewing UI components, read `docs/design/tamagui-integration.md`.
+
+- Use Mizan spacing tokens for layout gaps, padding and margins; `pnpm check:ui` rejects raw numeric spacing.
+- Keep translated copy in the `src/i18n` locale resources (`en.ts`, `ar.ts`, or domain modules imported by both); UI code uses translation keys, not local bilingual dictionaries.
+- For layout, typography or direction changes, complete the native checks in `docs/agents/native-verification.md` and record pending checks accurately.

@@ -6,50 +6,36 @@ import { AppButton } from "@/components/ui"
 import { AppReviewSection } from "@/components/ui"
 import { AppText } from "@/components/ui"
 import { AppSwitch } from "@/components/ui"
+import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage } from "@/theme/mizan"
 import type { ThemedStyle } from "@/theme/types"
 
-const copy = {
-  en: {
-    title: "Settings and privacy",
-    intro:
-      "Example settings only. The controls do not start automation, access location, change device sounds, or save preferences. No account or profile setup is shown.",
-    automation: "Automation",
-    outside: "Silence outside prayer windows",
-    continuation: "Continue silencing after the prayer window closes",
-    boot: "Start on Device Boot",
-    inactive: "Inactive while Silence outside prayer windows is on. Your preference is retained.",
-    next: "Applies next session",
-    immediate: "Turning automation off or selecting Stop ends the current session immediately.",
-    duration: "Maximum session duration",
-    departure: "Detected departure can end a shorter session.",
-    decrease: "Decrease maximum session duration",
-    increase: "Increase maximum session duration",
-    minute: "min",
-  },
-  ar: {
-    title: "الإعدادات والخصوصية",
-    intro:
-      "إعدادات توضيحية فقط. لا تشغّل الأتمتة أو تصل إلى الموقع أو تغيّر أصوات الجهاز أو تحفظ التفضيلات. لا يوجد إعداد لحساب أو ملف شخصي.",
-    automation: "الأتمتة",
-    outside: "الإسكات خارج نوافذ الصلاة",
-    continuation: "متابعة الإسكات بعد انتهاء نافذة الصلاة",
-    boot: "البدء عند تشغيل الجهاز",
-    inactive: "غير نشط عند تفعيل الإسكات خارج نوافذ الصلاة. يبقى تفضيلك محفوظًا.",
-    next: "يُطبّق في الجلسة التالية",
-    immediate: "إيقاف الأتمتة أو اختيار إيقاف ينهي الجلسة الحالية فورًا.",
-    duration: "المدة القصوى للجلسة",
-    departure: "قد ينهي رصد المغادرة جلسة أقصر.",
-    decrease: "تقليل المدة القصوى للجلسة",
-    increase: "زيادة المدة القصوى للجلسة",
-    minute: "دقيقة",
-  },
-} satisfies Record<MizanLanguage, Record<string, string>>
+const settingsLabels = [
+  "title",
+  "intro",
+  "automation",
+  "outside",
+  "continuation",
+  "boot",
+  "inactive",
+  "next",
+  "immediate",
+  "duration",
+  "departure",
+  "decrease",
+  "increase",
+  "minute",
+] as const
 
 export function SakinaSettingsPreview({ language }: { language: MizanLanguage }) {
   const { theme, themed } = useAppTheme()
-  const labels = copy[language]
+  const labels = Object.fromEntries(
+    settingsLabels.map((key) => [
+      key,
+      translate(`sakinaSettingsPreview:${key}`, { lng: language }),
+    ]),
+  ) as Record<(typeof settingsLabels)[number], string>
   const [automation, setAutomation] = useState(false)
   const [silenceOutsideWindows, setSilenceOutsideWindows] = useState(true)
   const [continueAfterWindow, setContinueAfterWindow] = useState(true)

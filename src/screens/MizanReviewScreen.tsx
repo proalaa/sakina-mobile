@@ -8,52 +8,33 @@ import { AppButton } from "@/components/ui"
 import { AppReviewSection } from "@/components/ui"
 import { AppScreen } from "@/components/ui"
 import { AppText } from "@/components/ui"
+import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import type { MizanLanguage, MizanTextVariant } from "@/theme/mizan"
 import type { ThemedStyle } from "@/theme/types"
 
-const copy = {
-  ar: {
-    title: "مراجعة ميزان",
-    intro: "أمثلة عرض فقط. تغيّر الأزرار هذا المثال، ولا تغيّر إعدادات الجهاز.",
-    controls: "المظهر واللغة",
-    light: "فاتح",
-    dark: "داكن",
-    system: "حسب النظام",
-    typography: "الخطوط والتدرّج",
-    sample: "سكينة ووضوح في كل تفصيل",
-    numbers: "أرقام توضيحية",
-    time: "وقت توضيحي",
-    coordinates: "إحداثيات توضيحية · ليست موقع الجهاز",
-    actions: "أزرار توضيحية",
-    ready: "المثال جاهز",
-    complete: "اكتمل المثال",
-    run: "تشغيل المثال",
-    reset: "إعادة ضبط المثال",
-    unavailable: "مثال غير متاح",
-    fonts: "Tajawal · أوزان 400 / 500 / 700",
-  },
-  en: {
-    title: "Mizan review",
-    intro: "Presentation examples only. Actions change this example, not device settings.",
-    controls: "Appearance and language",
-    light: "Light",
-    dark: "Dark",
-    system: "System theme",
-    typography: "Typography hierarchy",
-    sample: "Calm and clarity in every detail",
-    numbers: "Example numerals",
-    time: "Example time",
-    coordinates: "Example coordinates · not device location",
-    actions: "Example actions",
-    ready: "Example ready",
-    complete: "Example complete",
-    run: "Run example",
-    reset: "Reset example",
-    unavailable: "Unavailable example",
-    fonts: "Inter · weights 400 / 500 / 600 / 700",
-  },
-}
+const reviewLabels = [
+  "title",
+  "intro",
+  "controls",
+  "light",
+  "dark",
+  "system",
+  "typography",
+  "sample",
+  "numbers",
+  "time",
+  "coordinates",
+  "actions",
+  "ready",
+  "complete",
+  "run",
+  "reset",
+  "unavailable",
+  "fonts",
+  "arabicRtl",
+  "englishLtr",
+] as const
 
 const variants: MizanTextVariant[] = [
   "display-lg",
@@ -69,7 +50,9 @@ export function MizanReviewScreen() {
   const { theme, themed, themeContextOverride, setThemeContextOverride } = useAppTheme()
   const [language, setLanguage] = useState<MizanLanguage>("ar")
   const [complete, setComplete] = useState(false)
-  const labels = copy[language]
+  const labels = Object.fromEntries(
+    reviewLabels.map((key) => [key, translate(`mizanReview:${key}`, { lng: language })]),
+  ) as Record<(typeof reviewLabels)[number], string>
 
   return (
     <AppScreen
@@ -119,7 +102,7 @@ export function MizanReviewScreen() {
         </View>
         <View style={themed($controls)}>
           <AppButton
-            text="العربية · RTL"
+            text={labels.arabicRtl}
             variant={language === "ar" ? "primary" : "secondary"}
             language="ar"
             accessibilityState={{ selected: language === "ar" }}
@@ -127,7 +110,7 @@ export function MizanReviewScreen() {
             style={$control}
           />
           <AppButton
-            text="English · LTR"
+            text={labels.englishLtr}
             variant={language === "en" ? "primary" : "secondary"}
             language="en"
             accessibilityState={{ selected: language === "en" }}

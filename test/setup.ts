@@ -9,13 +9,24 @@ jest.spyOn(ReactNative.Image, "resolveAssetSource").mockImplementation(() => moc
 jest.spyOn(ReactNative.Image, "getSize").mockImplementation((_uri, success) => success(100, 100))
 
 jest.mock("i18next", () => ({
-  currentLocale: "en",
-  t: (key: string, params: Record<string, string>) => {
-    return `${key} ${JSON.stringify(params)}`
+  isInitialized: true,
+  language: "en",
+  t: (key: string, options: { lng?: string } = {}) => {
+    const translations = {
+      en: require("../src/i18n/en").default,
+      ar: require("../src/i18n/ar").default,
+    }
+    const locale = options.lng?.split("-")[0] === "ar" ? "ar" : "en"
+    const keyPath = key.includes(":")
+      ? [key.slice(0, key.indexOf(":")), ...key.slice(key.indexOf(":") + 1).split(".")]
+      : key.split(".")
+    const value = keyPath.reduce<unknown>((current, part) => {
+      if (!current || typeof current !== "object") return undefined
+      return (current as Record<string, unknown>)[part]
+    }, translations[locale])
+    return typeof value === "string" ? value : key
   },
-  translate: (key: string, params: Record<string, string>) => {
-    return `${key} ${JSON.stringify(params)}`
-  },
+  translate: (key: string) => key,
 }))
 
 jest.mock("expo-localization", () => ({

@@ -6,8 +6,34 @@ const ts = require("typescript")
 const slash = (file) => file.replaceAll(path.sep, "/")
 const isShared = (file) =>
   file.startsWith("src/components/") && !file.startsWith("src/components/sakina/")
+const isUiCode = (file) => file.startsWith("src/components/") || file.startsWith("src/screens/")
 const exported = (node) =>
   node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
+const layoutSpacing = new Set([
+  "gap",
+  "rowGap",
+  "columnGap",
+  "padding",
+  "paddingTop",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "paddingStart",
+  "paddingEnd",
+  "paddingHorizontal",
+  "paddingVertical",
+  "margin",
+  "marginTop",
+  "marginBottom",
+  "marginLeft",
+  "marginRight",
+  "marginStart",
+  "marginEnd",
+  "marginHorizontal",
+  "marginVertical",
+])
+const propertyName = (name) =>
+  ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : undefined
 
 /** Check names and resolved imports, including relative paths that bypass ESLint patterns. */
 function inspectUiArchitecture(fileName, text, resolveImport) {
@@ -17,6 +43,40 @@ function inspectUiArchitecture(fileName, text, resolveImport) {
   const report = (message) => violations.push(`${file}: ${message}`)
   const shared = isShared(file)
   const central = file === "src/components/ui/index.ts"
+  if (isUiCode(file)) {
+    const inspectStyle = (node) => {
+      if (ts.isPropertyAssignment(node)) {
+        const name = propertyName(node.name)
+        if (
+          name &&
+          layoutSpacing.has(name) &&
+          ts.isNumericLiteral(node.initializer) &&
+          Number(node.initializer.text) !== 0
+        ) {
+          report(`Use Mizan spacing tokens for ${name}; raw numeric spacing is not allowed.`)
+        }
+      }
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+        const variableName = node.name.text
+        if (
+          /copy|labels|translations/i.test(variableName) &&
+          node.initializer &&
+          ts.isObjectLiteralExpression(node.initializer)
+        ) {
+          const locales = new Set(
+            node.initializer.properties.map((property) =>
+              ts.isPropertyAssignment(property) ? propertyName(property.name) : undefined,
+            ),
+          )
+          if (locales.has("ar") && locales.has("en")) {
+            report("Keep bilingual copy dictionaries in src/i18n; use translation keys in UI code.")
+          }
+        }
+      }
+      ts.forEachChild(node, inspectStyle)
+    }
+    inspectStyle(source)
+  }
   if (shared && file.endsWith(".tsx") && !path.basename(file).startsWith("App")) {
     report("Reusable component filenames must start with App.")
   }
